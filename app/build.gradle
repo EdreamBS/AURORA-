@@ -19,7 +19,7 @@ android {
             storeFile file(System.getenv("AURORA_KEYSTORE_PATH"))
             storePassword System.getenv("AURORA_KEYSTORE_PASSWORD")
             keyAlias System.getenv("AURORA_KEY_ALIAS")
-            keyPassword System.getenv("AURORA_KEY_PASSWORD")
+            keyPassword System.getenv("AURORA_KEYSTORE_PASSWORD")
         }
     }
 

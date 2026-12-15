@@ -21,7 +21,7 @@ jobs:
           java-version: '17'
 
       - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+        uses:  android-actions/setup-android@v4
 
       - name: Instalar herramientas Android
         run: |
@@ -37,4 +37,3 @@ jobs:
         with:
           name: Aurora-0.1-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-

@@ -96,16 +96,11 @@ public class MainActivity extends Activity {
         menu.addView(orbe);
         menu.addView(saludo);
         menu.addView(chat);
-chat.setOnClickListener(v -> {
-    android.widget.Toast.makeText(
-        MainActivity.this,
-        "Botón detectado",
-        android.widget.Toast.LENGTH_SHORT
-    ).show();
 
-    Intent intent = new Intent(MainActivity.this, ChatActivity.class);
-    startActivity(intent);
-});
+        chat.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, ChatActivity.class);
+            startActivity(intent);
+        });
 
         setContentView(menu);
     }

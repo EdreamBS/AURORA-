@@ -33,6 +33,7 @@ jobs:
         run: |
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/aurora-release.jks"
           test -s "$RUNNER_TEMP/aurora-release.jks"
+          sha256sum "$RUNNER_TEMP/aurora-release.jks"
 
       - name: Verificar llave de Aurora
         env:

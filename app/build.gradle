@@ -13,4 +13,20 @@ android {
         versionCode 1
         versionName '1.0'
     }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("AURORA_KEYSTORE_PATH"))
+            storePassword System.getenv("AURORA_KEYSTORE_PASSWORD")
+            keyAlias System.getenv("AURORA_KEY_ALIAS")
+            keyPassword System.getenv("AURORA_KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
 }

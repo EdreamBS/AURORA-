@@ -1,7 +1,7 @@
 package com.aurora.assistant;
 
 import android.app.Activity;
-import andorid contet.Intet;
+import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;

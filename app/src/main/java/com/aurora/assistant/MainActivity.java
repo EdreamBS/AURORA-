@@ -1,6 +1,7 @@
 package com.aurora.assistant;
 
 import android.app.Activity;
+import andorid contet.Intet;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -95,6 +96,10 @@ public class MainActivity extends Activity {
         menu.addView(orbe);
         menu.addView(saludo);
         menu.addView(chat);
+chat.setOnClickListener(v -> {
+    Intent intent = new Intent(MainActivity.this, ChatActivity.class);
+    startActivity(intent);
+});
 
         setContentView(menu);
     }

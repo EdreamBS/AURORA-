@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="aurora_background">#0C081C</color>
+    <color name="aurora_surface">#0F0A23</color>
+    <color name="aurora_primary">#AF78FF</color>
+    <color name="aurora_secondary">#7860FF</color>
+    <color name="aurora_text">#FFFFFF</color>
+    <color name="aurora_text_secondary">#B8B3C7</color>
+</resources>

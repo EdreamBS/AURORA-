@@ -33,6 +33,15 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/aurora-release.jks"
 
+      - name: Verificar llave de Aurora
+        env:
+          AURORA_KEYSTORE_PASSWORD: ${{ secrets.AURORA_KEYSTORE_PASSWORD }}
+        run: |
+          keytool -list -storetype PKCS12 \
+            -keystore "$RUNNER_TEMP/aurora-release.jks" \
+            -alias aurora \
+            -storepass "$AURORA_KEYSTORE_PASSWORD"
+
       - name: Compilar Aurora firmada
         env:
           AURORA_KEYSTORE_PATH: ${{ runner.temp }}/aurora-release.jks

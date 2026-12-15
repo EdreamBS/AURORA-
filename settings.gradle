@@ -15,5 +15,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Aurora"
-include(":app")n0
+include(":app")
 

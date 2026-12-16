@@ -21,6 +21,7 @@ public class ChatActivity extends Activity {
     private LinearLayout mensajes;
     private ScrollView scroll;
     private EditText entrada;
+    private AuroraBrain cerebro = new AuroraBrain();
 
     private int fondo = Color.rgb(12, 8, 28);
     private int morado = Color.rgb(175, 120, 255);
@@ -126,7 +127,7 @@ public class ChatActivity extends Activity {
 
         agregarMensaje("Tú", texto, true);
 
-        String respuesta = responder(texto);
+        String respuesta = cerebro.responder(texto);
 
         agregarMensaje("Aurora", respuesta, false);
 
@@ -178,37 +179,4 @@ public class ChatActivity extends Activity {
         scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
     }
 
-    private String responder(String texto) {
-        String mensaje = texto.toLowerCase().trim();
-
-        if (mensaje.contains("hola")) {
-            return "¡Hola! Qué gusto conversar contigo.";
-        }
-
-        if (mensaje.contains("cómo estás")
-                || mensaje.contains("como estas")) {
-            return "Estoy funcionando correctamente. ¡Gracias por preguntar!";
-        }
-
-        if (mensaje.contains("tu nombre")) {
-            return "Me llamo Aurora, soy tu asistente personal.";
-        }
-
-        if (mensaje.contains("quién eres")
-                || mensaje.contains("quien eres")) {
-            return "Soy Aurora, una asistente que estamos construyendo poco a poco.";
-        }
-
-        if (mensaje.contains("gracias")) {
-            return "¡De nada! Estoy aquí para ayudarte.";
-        }
-
-        if (mensaje.contains("adiós")
-                || mensaje.contains("adios")) {
-            return "¡Hasta pronto! Aquí estaré cuando vuelvas.";
-        }
-
-        return "Todavía estoy aprendiendo. ¡Pronto podré comprender mejor tus mensajes!";
-    }
 }
-

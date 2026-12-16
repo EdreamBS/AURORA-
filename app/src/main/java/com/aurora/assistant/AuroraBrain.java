@@ -1,12 +1,14 @@
 package com.aurora.assistant;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 public class AuroraBrain {
 
-    private final List<String> historial = new ArrayList<>();
+    private final AuroraMemory memoria;
+
+    public AuroraBrain(AuroraMemory memoria) {
+        this.memoria = memoria;
+    }
 
     public String responder(String texto) {
 
@@ -16,52 +18,63 @@ public class AuroraBrain {
 
         String mensaje = texto.toLowerCase(Locale.ROOT).trim();
 
-        String respuesta;
-
         if (mensaje.contains("hola")) {
-            respuesta = "¡Hola! Qué gusto conversar contigo.";
+            return "¡Hola! Qué gusto conversar contigo.";
         }
-        else if (mensaje.contains("cómo estás")
+
+        if (mensaje.contains("cómo estás")
                 || mensaje.contains("como estas")) {
-            respuesta = "Estoy funcionando correctamente. ¡Gracias por preguntar!";
+            return "Estoy funcionando correctamente. ¡Gracias por preguntar!";
         }
-        else if (mensaje.contains("tu nombre")) {
-            respuesta = "Me llamo Aurora, soy tu asistente personal.";
+
+        if (mensaje.contains("tu nombre")) {
+            return "Me llamo Aurora, soy tu asistente personal.";
         }
-        else if (mensaje.contains("quién eres")
+
+        if (mensaje.contains("quién eres")
                 || mensaje.contains("quien eres")) {
-            respuesta = "Soy Aurora, una asistente que estamos construyendo poco a poco.";
+            return "Soy Aurora, una asistente que estamos construyendo poco a poco.";
         }
-        else if (mensaje.contains("gracias")) {
-            respuesta = "¡De nada! Estoy aquí para ayudarte.";
+
+        if (mensaje.contains("gracias")) {
+            return "¡De nada! Estoy aquí para ayudarte.";
         }
-        else if (mensaje.contains("adiós")
+
+        if (mensaje.contains("adiós")
                 || mensaje.contains("adios")) {
-            respuesta = "¡Hasta pronto! Aquí estaré cuando vuelvas.";
+            return "¡Hasta pronto! Aquí estaré cuando vuelvas.";
         }
-        else if (mensaje.contains("qué dijimos")
+
+        if (mensaje.contains("qué dijimos")
                 || mensaje.contains("que dijimos")
                 || mensaje.contains("de qué hablábamos")
-                || mensaje.contains("de que hablabamos")) {
+                || mensaje.contains("de que hablabamos")
+                || mensaje.contains("qué recuerdas")
+                || mensaje.contains("que recuerdas")) {
 
-            if (historial.isEmpty()) {
-                respuesta = "Todavía no hemos hablado de otros temas en esta sesión.";
-            } else {
-                respuesta = "Recuerdo que me dijiste: "
-                        + historial.get(historial.size() - 1);
+            String recuerdos = memoria.leer();
+
+            if (recuerdos.isEmpty()) {
+                return "Todavía no tengo conversaciones guardadas.";
             }
+
+            String[] lineas = recuerdos.trim().split("\n");
+            StringBuilder resultado = new StringBuilder();
+
+            resultado.append("Esto es lo que tengo guardado:\n");
+
+            int inicio = Math.max(0, lineas.length - 8);
+
+            for (int i = inicio; i < lineas.length; i++) {
+                resultado.append("• ")
+                        .append(lineas[i])
+                        .append("\n");
+            }
+
+            return resultado.toString();
         }
-        else {
-            respuesta = "Todavía estoy aprendiendo a comprender mejor. "
-                    + "Pero estoy guardando el contexto de nuestra conversación.";
-        }
 
-        historial.add(texto);
-
-        return respuesta;
-    }
-
-    public void reiniciarConversacion() {
-        historial.clear();
+        return "Todavía estoy aprendiendo a comprender mejor. "
+                + "Pero puedo conservar nuestras conversaciones.";
     }
 }

@@ -1,2 +1,6 @@
 
 /keystore/
+
+# Archivos temporales de Gradle
+.gradle/
+**/build/

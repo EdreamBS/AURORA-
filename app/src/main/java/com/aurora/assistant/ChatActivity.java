@@ -21,7 +21,8 @@ public class ChatActivity extends Activity {
     private LinearLayout mensajes;
     private ScrollView scroll;
     private EditText entrada;
-    private AuroraBrain cerebro = new AuroraBrain();
+    private AuroraBrain cerebro;
+    private AuroraMemory memoria;
 
     private int fondo = Color.rgb(12, 8, 28);
     private int morado = Color.rgb(175, 120, 255);
@@ -29,6 +30,8 @@ public class ChatActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        memoria = new AuroraMemory(this);
+        cerebro = new AuroraBrain(memoria);
 
         getWindow().setStatusBarColor(fondo);
         getWindow().setNavigationBarColor(fondo);
@@ -126,10 +129,12 @@ public class ChatActivity extends Activity {
         entrada.setText("");
 
         agregarMensaje("Tú", texto, true);
+        memoria.guardar("Tú: " + texto);
 
         String respuesta = cerebro.responder(texto);
 
         agregarMensaje("Aurora", respuesta, false);
+        memoria.guardar("Aurora: " + respuesta);
 
         InputMethodManager teclado =
             (InputMethodManager) getSystemService(

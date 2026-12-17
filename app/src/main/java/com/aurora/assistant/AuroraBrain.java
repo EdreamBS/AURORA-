@@ -5,9 +5,11 @@ import java.util.Locale;
 public class AuroraBrain {
 
     private final AuroraMemory memoria;
+    private final NativeBridge puenteNativo;
 
     public AuroraBrain(AuroraMemory memoria) {
         this.memoria = memoria;
+        this.puenteNativo = new NativeBridge();
     }
 
     public String responder(String texto) {
@@ -17,6 +19,18 @@ public class AuroraBrain {
         }
 
         String mensaje = texto.toLowerCase(Locale.ROOT).trim();
+
+        if (mensaje.contains("prueba motor nativo")) {
+            if (!puenteNativo.disponible()) {
+                return "La biblioteca nativa todavía no está disponible.";
+            }
+
+            try {
+                return puenteNativo.saludoNativo();
+            } catch (UnsatisfiedLinkError e) {
+                return "La biblioteca está cargada, pero no se encontró la función nativa.";
+            }
+        }
 
         if (mensaje.contains("hola")) {
             return "¡Hola! Qué gusto conversar contigo.";

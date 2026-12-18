@@ -41,8 +41,21 @@ jobs:
             -DLLAMA_BUILD_TOOLS=OFF \
             -DLLAMA_BUILD_APP=OFF
 
-
           cmake --build llama.cpp/build-android --config Release --parallel 2
+
+      - name: Revisar dependencias de las bibliotecas
+        run: |
+          echo "===== DEPENDENCIAS DE LLAMA ====="
+
+          find llama.cpp/build-android \
+            -type f -name "*.so" \
+            -exec sh -c '
+              for f do
+                echo ""
+                echo "===== $f ====="
+                readelf -d "$f" | grep NEEDED || true
+              done
+            ' sh {} +
 
       - name: Preparar bibliotecas
         run: |

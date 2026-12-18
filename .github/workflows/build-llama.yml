@@ -43,15 +43,11 @@ jobs:
 
           cmake --build llama.cpp/build-android --config Release --parallel 2
 
-      - name: Revisar dependencias de las bibliotecas
+      - name: Revisar dependencias
         run: |
-          echo "===== DEPENDENCIAS DE LLAMA ====="
-
-          find llama.cpp/build-android \
-            -type f -name "*.so" \
+          find llama.cpp/build-android -type f -name "*.so" \
             -exec sh -c '
               for f do
-                echo ""
                 echo "===== $f ====="
                 readelf -d "$f" | grep NEEDED || true
               done
@@ -60,17 +56,23 @@ jobs:
       - name: Preparar bibliotecas
         run: |
           mkdir -p artifacts/lib/arm64-v8a
-
-          find llama.cpp/build-android \
-            -type f -name "*.so" \
+          find llama.cpp/build-android -type f -name "*.so" \
             -exec cp {} artifacts/lib/arm64-v8a/ \;
-
-          echo "Bibliotecas encontradas:"
           ls -lh artifacts/lib/arm64-v8a
-
           test -n "$(find artifacts/lib/arm64-v8a -name '*.so' -print -quit)"
 
-      - name: Guardar bibliotecas compiladas
+      - name: Preparar encabezados C++
+        run: |
+          mkdir -p artifacts/include/llama
+          mkdir -p artifacts/include/ggml
+          cp -R llama.cpp/include/. artifacts/include/llama/
+          cp -R llama.cpp/ggml/include/. artifacts/include/ggml/
+          echo "===== ENCABEZADOS LLAMA ====="
+          find artifacts/include/llama -type f
+          echo "===== ENCABEZADOS GGML ====="
+          find artifacts/include/ggml -type f
+
+      - name: Guardar bibliotecas y encabezados
         uses: actions/upload-artifact@v7
         with:
           name: Aurora-llama-arm64

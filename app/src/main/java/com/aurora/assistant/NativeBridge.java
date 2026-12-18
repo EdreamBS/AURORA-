@@ -22,4 +22,14 @@ public class NativeBridge {
     }
 
     public native String saludoNativo();
+
+    public native boolean cargarModelo(String ruta);
+
+    public native boolean modeloCargado();
+
+    public native String generar(String texto, int maxTokens);
+
+    public native String ultimoError();
+
+    public native void descargarModelo();
 }

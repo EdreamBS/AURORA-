@@ -12,6 +12,25 @@ public class AuroraBrain {
         this.puenteNativo = new NativeBridge();
     }
 
+    public boolean cargarModelo(String ruta) {
+        if (!puenteNativo.disponible()) {
+            return false;
+        }
+
+        return puenteNativo.cargarModelo(ruta);
+    }
+
+    public boolean modeloCargado() {
+        return puenteNativo.disponible()
+                && puenteNativo.modeloCargado();
+    }
+
+    public void descargarModelo() {
+        if (puenteNativo.disponible()) {
+            puenteNativo.descargarModelo();
+        }
+    }
+
     public String responder(String texto) {
 
         if (texto == null || texto.trim().isEmpty()) {
@@ -28,7 +47,16 @@ public class AuroraBrain {
             try {
                 return puenteNativo.saludoNativo();
             } catch (UnsatisfiedLinkError e) {
-                return "La biblioteca está cargada, pero no se encontró la función nativa.";
+                return "No se encontró la función nativa.";
+            }
+        }
+
+        // Utilizar inteligencia artificial local si hay un modelo.
+        if (modeloCargado()) {
+            try {
+                return puenteNativo.generar(texto, 128);
+            } catch (Exception e) {
+                return "Ocurrió un error al generar la respuesta.";
             }
         }
 

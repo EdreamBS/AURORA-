@@ -1,4 +1,3 @@
-
 package com.aurora.assistant;
 
 import android.app.Activity;
@@ -16,13 +15,21 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class ChatActivity extends Activity {
 
     private LinearLayout mensajes;
     private ScrollView scroll;
     private EditText entrada;
+    private Button botonEnviar;
+
     private AuroraBrain cerebro;
     private AuroraMemory memoria;
+
+    private final ExecutorService ejecutor =
+            Executors.newSingleThreadExecutor();
 
     private int fondo = Color.rgb(12, 8, 28);
     private int morado = Color.rgb(175, 120, 255);
@@ -30,6 +37,7 @@ public class ChatActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         memoria = new AuroraMemory(this);
         cerebro = new AuroraBrain(memoria);
 
@@ -76,38 +84,43 @@ public class ChatActivity extends Activity {
         entrada.setHint("Escribe un mensaje...");
         entrada.setPadding(15, 12, 15, 12);
         entrada.setBackground(crearFondo(
-            Color.rgb(30, 22, 52), 25
+                Color.rgb(30, 22, 52), 25
         ));
 
-        Button enviar = new Button(this);
-        enviar.setText("Enviar");
-        enviar.setTextColor(Color.WHITE);
-        enviar.setTextSize(13);
-        enviar.setAllCaps(false);
-        enviar.setBackground(crearFondo(morado, 25));
+        botonEnviar = new Button(this);
+        botonEnviar.setText("Enviar");
+        botonEnviar.setTextColor(Color.WHITE);
+        botonEnviar.setTextSize(13);
+        botonEnviar.setAllCaps(false);
+        botonEnviar.setBackground(crearFondo(morado, 25));
 
         barra.addView(entrada,
-            new LinearLayout.LayoutParams(0, -2, 1));
+                new LinearLayout.LayoutParams(0, -2, 1));
 
         LinearLayout.LayoutParams botonParams =
-            new LinearLayout.LayoutParams(-2, -2);
+                new LinearLayout.LayoutParams(-2, -2);
+
         botonParams.setMargins(8, 0, 0, 0);
-        barra.addView(enviar, botonParams);
+        barra.addView(botonEnviar, botonParams);
 
         principal.addView(titulo);
         principal.addView(estado);
 
         principal.addView(scroll,
-            new LinearLayout.LayoutParams(-1, 0, 1));
+                new LinearLayout.LayoutParams(-1, 0, 1));
 
         principal.addView(barra);
 
         setContentView(principal);
 
-        agregarMensaje("Aurora",
-            "¡Hola! Soy Aurora. ¿En qué puedo ayudarte?", false);
+        agregarMensaje(
+                "Aurora",
+                "¡Hola! Soy Aurora. ¿En qué puedo ayudarte?",
+                false
+        );
 
-        enviar.setOnClickListener(v -> enviarMensaje());
+        botonEnviar.setOnClickListener(v -> enviarMensaje());
+
         entrada.setOnEditorActionListener((v, actionId, event) -> {
             enviarMensaje();
             return true;
@@ -122,37 +135,72 @@ public class ChatActivity extends Activity {
     }
 
     private void enviarMensaje() {
+
         String texto = entrada.getText().toString().trim();
 
         if (texto.isEmpty()) return;
 
         entrada.setText("");
+        botonEnviar.setEnabled(false);
 
         agregarMensaje("Tú", texto, true);
         memoria.guardar("Tú: " + texto);
 
-        String respuesta = cerebro.responder(texto);
+        ocultarTeclado();
 
-        agregarMensaje("Aurora", respuesta, false);
-        memoria.guardar("Aurora: " + respuesta);
+        ejecutor.execute(() -> {
+
+            String respuesta;
+
+            try {
+                respuesta = cerebro.responder(texto);
+            } catch (Exception e) {
+                respuesta = "Ocurrió un error al procesar tu mensaje.";
+            }
+
+            final String resultado = respuesta;
+
+            runOnUiThread(() -> {
+
+                if (isFinishing() || isDestroyed()) return;
+
+                agregarMensaje("Aurora", resultado, false);
+                memoria.guardar("Aurora: " + resultado);
+
+                botonEnviar.setEnabled(true);
+            });
+        });
+    }
+
+    private void ocultarTeclado() {
 
         InputMethodManager teclado =
-            (InputMethodManager) getSystemService(
-                Context.INPUT_METHOD_SERVICE);
+                (InputMethodManager) getSystemService(
+                        Context.INPUT_METHOD_SERVICE
+                );
 
-        teclado.hideSoftInputFromWindow(
-            entrada.getWindowToken(), 0);
+        if (teclado != null) {
+            teclado.hideSoftInputFromWindow(
+                    entrada.getWindowToken(), 0
+            );
+        }
     }
 
     private void agregarMensaje(
-        String autor, String texto, boolean usuario) {
+            String autor,
+            String texto,
+            boolean usuario) {
 
         LinearLayout contenedor = new LinearLayout(this);
         contenedor.setOrientation(LinearLayout.VERTICAL);
         contenedor.setPadding(13, 10, 13, 10);
+
         contenedor.setBackground(crearFondo(
-            usuario ? Color.rgb(66, 43, 105)
-                    : Color.rgb(30, 22, 52), 18));
+                usuario
+                        ? Color.rgb(66, 43, 105)
+                        : Color.rgb(30, 22, 52),
+                18
+        ));
 
         TextView nombre = new TextView(this);
         nombre.setText(autor);
@@ -173,7 +221,7 @@ public class ChatActivity extends Activity {
         fila.setGravity(usuario ? Gravity.RIGHT : Gravity.LEFT);
 
         LinearLayout.LayoutParams parametros =
-            new LinearLayout.LayoutParams(-2, -2);
+                new LinearLayout.LayoutParams(-2, -2);
 
         parametros.setMargins(0, 6, 0, 6);
         contenedor.setLayoutParams(parametros);
@@ -184,4 +232,9 @@ public class ChatActivity extends Activity {
         scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        ejecutor.shutdown();
+    }
 }
